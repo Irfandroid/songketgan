@@ -1,0 +1,49 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container ">
+
+
+  <div class="card shadow-lg">
+    <div class="card-body px-5 py-4">
+      
+  <div class="text-start fw-bold fs-1">Welcome to SongketGan Generator</div> 
+  <p>Upload a list of seeds and a truncation psi value to generate images.</p>
+  {% if error %}<div class="alert alert-danger mt-3" role="alert">{{ error }}</div>{% endif %}
+  <!-- Form untuk mengatur parameter dan mengunggah gambar -->
+  <form action="{{ url_for('generate') }}" method="post" enctype="multipart/form-data">
+    <div class="row mt-4">
+      <div class="col-6">
+        <div class="form-group">
+          <label class="form-label" for="seeds">Seeds (comma-separated):</label>
+          <input type="text" name="seeds" id="seeds" class="form-control" placeholder="42, 777">
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="form-group">
+          <label class="form-label" for="truncation_psi">Truncation Psi:</label>
+          <input type="number" name="truncation_psi" id="truncation_psi" step="0.01" min="0" max="1.5" value="{{ truncation_psi }}" class="form-control">
+        </div>
+      </div>
+    </div>
+    <div class="d-grid gap-2 mt-3">
+      <button type="submit" id="generate-button" class="btn btn-primary py-3">Generate Images</button>
+    </div>
+  </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Tampilkan pesan saat mengklik tombol generate
+  document.addEventListener("DOMContentLoaded", function () {
+    var generatingMessage = document.getElementById("generating-message");
+    generatingMessage.style.display = "none";
+
+    var generateButton = document.getElementById("generate-button");
+    generateButton.addEventListener("click", function () {
+      generatingMessage.style.display = "block";
+    });
+  });
+</script>
+{% endblock %}

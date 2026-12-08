@@ -1,0 +1,82 @@
+[
+ {
+  "file": "seed-0042.png",
+  "z_seed": 42,
+  "psi": 0.7
+ },
+ {
+  "file": "seed-0003.png",
+  "z_seed": 3,
+  "psi": 0.7
+ },
+ {
+  "file": "seed-0007.png",
+  "z_seed": 7,
+  "psi": 0.7
+ },
+ {
+  "file": "seed-0011.png",
+  "z_seed": 11,
+  "psi": 0.7
+ },
+ {
+  "file": "seed-0021.png",
+  "z_seed": 21,
+  "psi": 0.7
+ },
+ {
+  "file": "seed-0077.png",
+  "z_seed": 77,
+  "psi": 0.7
+ },
+ {
+  "file": "seed-0123.png",
+  "z_seed": 123,
+  "psi": 0.7
+ },
+ {
+  "file": "seed-0777.png",
+  "z_seed": 777,
+  "psi": 0.7
+ },
+ {
+  "file": "seed-0042-psi-0.50.png",
+  "z_seed": 42,
+  "psi": 0.5
+ },
+ {
+  "file": "seed-0042-psi-0.85.png",
+  "z_seed": 42,
+  "psi": 0.85
+ },
+ {
+  "file": "seed-0042-psi-1.00.png",
+  "z_seed": 42,
+  "psi": 1.0
+ },
+ {
+  "file": "walk-00.png",
+  "z_seed": "42->777",
+  "psi": 0.7
+ },
+ {
+  "file": "walk-01.png",
+  "z_seed": "42->777",
+  "psi": 0.7
+ },
+ {
+  "file": "walk-02.png",
+  "z_seed": "42->777",
+  "psi": 0.7
+ },
+ {
+  "file": "walk-03.png",
+  "z_seed": "42->777",
+  "psi": 0.7
+ },
+ {
+  "file": "walk-04.png",
+  "z_seed": "42->777",
+  "psi": 0.7
+ }
+]

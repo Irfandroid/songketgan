@@ -1,0 +1,31 @@
+# Data and checkpoints are too large / not redistributable
+dataset/
+dataset_256/
+songketgan/models/*.pkl
+songketgan/models/*.pt
+songketgan/static/generated_images/
+
+# Local environments and outputs
+songketgan/.venv/
+songketgan/out/
+songketgan/results/
+songketgan/static/uploads/
+songketgan/static/generated_images/pdf/
+songketgan/static/generated_images/jpg/
+songketgan/static/generated_images/png/
+work/
+docs/
+*.rar
+*.zip
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SongketGAN - Mesin yang belajar songket</title>
+<meta name="description" content="Studi kasus StyleGAN2-ADA untuk motif songket: dataset 7.519 gambar, audit sampling, FID 38,50, dan batas yang harus diakui.">
+<meta property="og:title" content="SongketGAN - Mesin yang belajar songket">
+<meta property="og:description" content="StyleGAN2-ADA, diaudit ulang: bug sampling diperbaiki, klaim diuji, batasnya ditulis.">
+<meta property="og:type" content="article">
+<script>document.documentElement.classList.add("js");</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#atas">Muhamad Irfan Afriyansyah</a>
+    <nav class="nav" aria-label="Navigasi utama">
+      <a href="#bukti">Bukti</a>
+      <a href="#metrik">Metrik</a>
+      <a href="#catatan">Catatan</a>
+      <a class="nav-gh" href="https://github.com/Irfandroid/songketgan">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="atas">
+
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy" data-reveal>
+        <p class="kicker">Skripsi 2024 / Generative AI</p>
+        <h1>Mesin yang belajar songket.</h1>
+        <p class="lede">StyleGAN2-ADA, diaudit ulang: bug sampling diperbaiki, klaim diuji, batasnya ditulis.</p>
+        <div class="actions">
+          <a class="btn" href="#bukti">Lihat buktinya</a>
+          <a class="link" href="https://github.com/Irfandroid/songketgan">Kode di GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+
+      <figure class="hero-figure" data-reveal>
+        <div class="mosaic">
+          <img src="assets/gen/seed-0042.png" alt="Motif songket sintetis dari seed 42" width="256" height="256" data-zoom="Seed 42 / truncation 0.7">
+          <img src="assets/gen/seed-0003.png" alt="Motif songket sintetis dari seed 3" width="256" height="256" data-zoom="Seed 3 / truncation 0.7">
+          <img src="assets/gen/seed-0077.png" alt="Motif songket sintetis dari seed 77" width="256" height="256" data-zoom="Seed 77 / truncation 0.7">
+          <img src="assets/gen/seed-0123.png" alt="Motif songket sintetis dari seed 123" width="256" height="256" data-zoom="Seed 123 / truncation 0.7">
+        </div>
+        <figcaption>Empat sampel dari seed berbeda. Semua 256×256, tanpa gambar referensi.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="facts" aria-label="Ringkasan dataset dan hasil">
+    <div class="wrap facts-grid">
+      <div class="fact"><span class="fact-num">7.519</span><span class="fact-label">gambar hasil crawling</span></div>
+      <div class="fact"><span class="fact-num">5.954</span><span class="fact-label">gambar unik</span></div>
+      <div class="fact"><span class="fact-num">1.565</span><span class="fact-label">duplikat persis</span></div>
+      <div class="fact"><span class="fact-num">38,50</span><span class="fact-label">FID 50k</span></div>
+    </div>
+  </section>
+
+  <section class="section" id="konteks">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <h2>Satu pertanyaan, dua temuan.</h2>
+        <p class="section-lede">Songket adalah tenun upacara dengan motif yang diwariskan turun-temurun. Skripsi saya menanyakan apakah StyleGAN2-ADA bisa mempelajari karakter visualnya dari dataset yang dikumpulkan sendiri.</p>
+      </div>
+      <div class="two-col" data-reveal>
+        <p>Jawaban singkatnya: bisa, dengan catatan. Model menghasilkan motif yang cukup konsisten, dan metrik FID berada di bawah 50. Tapi ada dua hal yang baru saya sadari saat membangun ulang proyek ini.</p>
+        <p>Pertama, dataset hasil crawling lebih banyak berisi pola vektor, gambar stok, dan watermark daripada foto kain tenun. Model belajar dari apa yang diberikan, termasuk noise-nya. Kedua, aplikasi versi skripsi mengambil latent vector dari distribusi yang salah. Dua temuan itu terlihat di gambar, dan keduanya saya tulis di halaman ini.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="alur">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <h2>Dari crawl ke gambar.</h2>
+        <p class="section-lede">Lima tahap, satu pipeline. Tidak ada langkah yang disembunyikan.</p>
+      </div>
+      <div class="pipeline" data-reveal>
+        <div class="stage">
+          <h3>Kumpulkan</h3>
+          <p>7.519 gambar songket dikumpulkan lewat crawling dari berbagai sumber internet.</p>
+        </div>
+        <div class="stage">
+          <h3>Saring</h3>
+          <p>Semua gambar di-resize ke 256×256. Audit ulang menemukan 1.565 duplikat persis.</p>
+        </div>
+        <div class="stage">
+          <h3>Latih</h3>
+          <p>Fine-tune StyleGAN2-ADA dari model pretrained, snapshot 001818, resolusi 256.</p>
+        </div>
+        <div class="stage">
+          <h3>Ukur</h3>
+          <p>FID 50k sebesar 38,50 dan Inception Score 4,32 ± 0,07 pada checkpoint yang sama.</p>
+        </div>
+        <div class="stage">
+          <h3>Sajikan</h3>
+          <p>Aplikasi Flask untuk generate dan unduh, plus CLI inferensi yang deterministik per seed.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="bukti">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="kicker">Bukti visual</p>
+        <h2>Lihat sendiri, lalu cek seed-nya.</h2>
+        <p class="section-lede">Semua gambar di bawah adalah output model 256×256 tanpa retouching. Seed dan truncation dicantumkan agar hasilnya bisa direproduksi.</p>
+      </div>
+
+      <div class="lab" data-reveal>
+        <div class="lab-stage">
+          <img id="seed-image" src="assets/gen/seed-0042.png" alt="Motif songket sintetis dari seed 42" width="256" height="256">
+        </div>
+        <div class="lab-panel">
+          <p class="lab-meta" aria-live="polite">Seed <b id="seed-value">42</b> / truncation 0.7</p>
+          <p class="lab-note">Seed yang sama selalu menghasilkan gambar yang sama. Ganti seed untuk melihat seberapa luas variasi yang dipelajari model.</p>
+          <div class="lab-controls">
+            <button class="btn-ghost" type="button" id="seed-prev" aria-label="Seed sebelumnya">← Sebelumnya</button>
+            <button class="btn-ghost" type="button" id="seed-next" aria-label="Seed berikutnya">Berikutnya →</button>
+          </div>
+          <div class="lab-thumbs" id="seed-thumbs" aria-label="Pilih seed"></div>
+        </div>
+      </div>
+
+      <div class="sub-block" data-reveal>
+        <h3>Audit sampling</h3>
+        <p class="sub-lede">Aplikasi skripsi memakai <code>np.random.default_rng(seed).random(...)</code>, yang menghasilkan z uniform 0 sampai 1. StyleGAN2 dilatih dengan z normal. Untuk seed 42 yang sama, hasilnya berubah dari pola datar menjadi tekstur yang lebih menyerupai tenun.</p>
+        <div class="audit">
+          <figure>
+            <img src="assets/app/uniform-seed-42.png" alt="Output seed 42 dengan sampling uniform" width="256" height="256" data-zoom="Versi skripsi / z uniform / seed 42">
+            <figcaption><span class="tag mono">v1</span> z uniform 0..1, seperti aplikasi skripsi.</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/gen/seed-0042.png" alt="Output seed 42 dengan sampling normal" width="256" height="256" data-zoom="Versi perbaikan / z normal / seed 42">
+            <figcaption><span class="tag mono">v2</span> z normal, seed dan truncation sama.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="sub-block" data-reveal>
+        <h3>Truncation</h3>
+        <div class="trunc">
+          <div class="trunc-stage">
+            <img id="trunc-image" src="assets/gen/seed-0042.png" alt="Output seed 42 pada truncation 0.7" width="256" height="256">
+          </div>
+          <div class="trunc-control">
+            <p class="lab-meta">Truncation <b id="trunc-value">0.70</b></p>
+            <input type="range" id="trunc-range" min="0" max="4" step="1" value="2" aria-label="Nilai truncation">
+            <div class="range-labels"><span>0.30</span><span>0.50</span><span>0.70</span><span>0.85</span><span>1.00</span></div>
+            <p class="lab-note">ψ rendah menarik sampel ke rata-rata latent: lebih aman dan lebih mirip, tapi kurang beragam. ψ tinggi memberi variasi penuh, dengan risiko artefak lebih besar.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-block" data-reveal>
+        <h3>Asli vs sintetis</h3>
+        <p class="sub-lede">Empat sampel dataset dan empat output model. Ini bukan pasangan before-after; tidak ada gambar asli yang dipakai sebagai referensi.</p>
+        <div class="compare">
+          <div class="compare-item">
+            <span class="compare-label">Dataset</span>
+            <div class="compare-grid">
+              <img src="assets/real/real-01.jpg" alt="Sampel kain songket dari dataset" width="256" height="256" data-zoom="Dataset / sampel 1">
+              <img src="assets/real/real-02.jpg" alt="Sampel kain songket dari dataset" width="256" height="256" data-zoom="Dataset / sampel 2">
+              <img src="assets/real/real-03.jpg" alt="Sampel kain songket dari dataset" width="256" height="256" data-zoom="Dataset / sampel 3">
+              <img src="assets/real/real-04.jpg" alt="Sampel kain songket dari dataset" width="256" height="256" data-zoom="Dataset / sampel 4">
+            </div>
+          </div>
+          <div class="compare-item">
+            <span class="compare-label">Model</span>
+            <div class="compare-grid">
+              <img src="assets/gen/seed-0042.png" alt="Output model dari seed 42" width="256" height="256" data-zoom="Model / seed 42">
+              <img src="assets/gen/seed-0003.png" alt="Output model dari seed 3" width="256" height="256" data-zoom="Model / seed 3">
+              <img src="assets/gen/seed-0123.png" alt="Output model dari seed 123" width="256" height="256" data-zoom="Model / seed 123">
+              <img src="assets/gen/seed-0077.png" alt="Output model dari seed 77" width="256" height="256" data-zoom="Model / seed 77">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="metrik">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <h2>Angka, dan artinya.</h2>
+        <p class="section-lede">Metrik ini diambil dari checkpoint yang sama dengan gambar di atas. Angkanya nyata, tapi tidak boleh dibaca lebih jauh dari yang didukung.</p>
+      </div>
+
+      <div class="metric-grid" data-reveal>
+        <div class="metric">
+          <div class="metric-num">38,50</div>
+          <div class="metric-name">FID 50k</div>
+          <p>Semakin rendah semakin baik. Di bawah 50 termasuk wajar untuk GAN 256px, tapi angka ini relatif terhadap dataset dan implementasi yang sama.</p>
+        </div>
+        <div class="metric">
+          <div class="metric-num">4,32</div>
+          <div class="metric-name">Inception Score 50k (± 0,07)</div>
+          <p>Semakin tinggi semakin baik. Di atas 4 tergolong wajar; nilai ideal di atas 5. IS tidak dirancang khusus untuk tekstur, jadi jangan jadikan satu-satunya bukti.</p>
+        </div>
+      </div>
+
+      <div class="claims-wrap" data-reveal>
+        <h3>Klaim, bukti, status</h3>
+        <div class="table-scroll">
+          <table class="claims">
+            <thead>
+              <tr><th scope="col">Klaim di skripsi</th><th scope="col">Bukti yang ada</th><th scope="col">Status</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Model menghasilkan motif yang mirip songket.</td>
+                <td>Sampel visual konsisten dan FID 38,50 pada checkpoint 001818.</td>
+                <td class="status partial">Didukung, dengan catatan</td>
+              </tr>
+              <tr>
+                <td>Gambar tidak bisa dibedakan dari kain asli.</td>
+                <td>Tidak ada uji manusia. FID bukan uji diskriminasi per gambar.</td>
+                <td class="status">Belum didukung</td>
+              </tr>
+              <tr>
+                <td>Siap membantu pengrajin menghasilkan motif baru.</td>
+                <td>Tidak ada uji dengan pengrajin atau desainer tekstil.</td>
+                <td class="status">Belum diuji</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="engineering">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <h2>Yang saya ubah.</h2>
+        <p class="section-lede">Perbaikan utamanya kecil: samakan distribusi latent dengan cara model dilatih. Sisanya adalah pekerjaan reproducibility.</p>
+      </div>
+
+      <div class="eng-grid" data-reveal>
+        <div>
+          <pre><code><span class="c"># versi skripsi</span>
+z = np.random.default_rng(seed).random((1, G.z_dim))
+
+<span class="c"># versi perbaikan</span>
+g = torch.Generator().manual_seed(seed)
+z = torch.randn(1, G.z_dim, generator=g)
+
+img = G(z, None, truncation_psi=0.7, noise_mode="const")</code></pre>
+          <p class="code-note">Seed tetap deterministik. Truncation default 0.7, bukan 1.0, untuk mengurangi artefak tanpa menghilangkan variasi.</p>
+        </div>
+        <div>
+          <ul class="fact-list">
+            <li><span>Checkpoint</span><span>network-snapshot-001818.pkl, 295 MB</span></li>
+            <li><span>Resolusi latih</span><span>256 × 256</span></li>
+            <li><span>Inference CPU</span><span>± 4,3 menit per gambar</span></li>
+            <li><span>Hardware uji</span><span>i5-7300U, 8 GB RAM, tanpa GPU</span></li>
+            <li><span>Metrik</span><span>fid50k_full, is50k</span></li>
+          </ul>
+          <div class="run">
+            <p class="run-title">Jalankan ulang</p>
+            <pre><code>python -m venv .venv
+pip install -r requirements.txt
+
+python infer.py --seeds 42,777 --truncation_psi 0.7</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="catatan">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <h2>Batas dan langkah berikutnya.</h2>
+        <p class="section-lede">Bagian ini sengaja ditulis. Portfolio yang jujur harus menyebut apa yang belum beres.</p>
+      </div>
+
+      <div class="notes-grid" data-reveal>
+        <div>
+          <h3>Batas</h3>
+          <ul>
+            <li><b>Dataset tidak bersih.</b> 1.565 duplikat persis, banyak pola vektor dan gambar stok, beberapa watermark ikut terbawa.</li>
+            <li><b>Tidak ada baseline.</b> FID hanya diukur setelah fine-tune, jadi belum bisa memisahkan kontribusi pretrained model dan dataset.</li>
+            <li><b>IS lemah untuk tekstur.</b> Skor ini sensitif pada objek dan kelas, bukan pada kualitas tenun.</li>
+            <li><b>Belum ada uji manusia.</b> Tidak ada penilaian dari pengrajin, desainer, atau pembeli kain.</li>
+            <li><b>Resolusi dan kecepatan.</b> 256px dan sekitar 4 menit per gambar di CPU membatasi pemakaian nyata.</li>
+            <li><b>Lisensi.</b> Kode StyleGAN2-ADA memakai lisensi NVIDIA untuk riset non-komersial; dataset tidak didistribusikan ulang.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Berikutnya</h3>
+          <ul>
+            <li><b>Kurasi dataset.</b> Deduplikasi, buang watermark, dan filter foto kain vs pola vektor.</li>
+            <li><b>Baseline yang adil.</b> Ukur FID model pretrained sebelum fine-tune pada dataset yang sama.</li>
+            <li><b>Resolusi lebih tinggi.</b> Latih ulang di 512px dengan GPU, lalu bandingkan FID dan waktu inference.</li>
+            <li><b>Uji dengan pengrajin.</b> Minta penilaian buta: mana yang layak dijadikan referensi motif.</li>
+            <li><b>Deploy yang jujur.</b> Demo publik memakai galeri precomputed, bukan klaim server real-time.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <p class="foot-name">Muhamad Irfan Afriyansyah</p>
+        <p class="foot-role">AI / Machine Learning Engineer</p>
+      </div>
+      <div class="foot-links">
+        <a href="https://github.com/Irfandroid/songketgan">GitHub <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/Irfandroid">Profil <span aria-hidden="true">↗</span></a>
+        <a href="mailto:irfanafriyansyah19@gmail.com">Email</a>
+      </div>
+    </div>
+    <p class="foot-note">Studi kasus ini dibangun ulang pada 2026 dari skripsi 2024. Model, metrik, dan batasnya berasal dari checkpoint yang sama.</p>
+  </div>
+</footer>
+
+<dialog id="zoom" aria-label="Pratinjau gambar">
+  <button class="zoom-close" type="button" aria-label="Tutup pratinjau">×</button>
+  <img id="zoom-img" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
